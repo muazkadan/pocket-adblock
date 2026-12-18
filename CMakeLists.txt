@@ -11,6 +11,9 @@ endif()
 # for the release editions. See tools/features.cmake.
 include(tools/features.cmake)
 
+# MicroLink (unofficial Tailscale client), cloned next to this project.
+set(EXTRA_COMPONENT_DIRS "${CMAKE_CURRENT_LIST_DIR}/../microlink/components")
+
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 
 project(pocket-adblock)

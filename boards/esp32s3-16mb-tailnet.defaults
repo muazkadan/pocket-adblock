@@ -1,0 +1,41 @@
+# Board profile: ESP32-S3 N16R8 (16 MB quad flash, 8 MB octal PSRAM) with
+# MicroLink (Tailscale) merged in. Build with FEATURES.cfg (= Pro features,
+# "custom" edition: never auto-installs stock release images).
+#
+#   idf.py -B build-tn -D SDKCONFIG=build-tn/sdkconfig \
+#     -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;boards/esp32s3-16mb-tailnet.defaults" \
+#     set-target esp32s3 build
+CONFIG_SINKHOLE_BOARD_ID="esp32s3-16mb-tailnet"
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions_16mb.csv"
+
+# ---- MicroLink ----
+CONFIG_TAILNET_ENABLE=y
+CONFIG_TAILNET_HOSTNAME="pocket-adblock"
+CONFIG_TAILNET_CMD_PORT=9
+# Home DERP relay: set CONFIG_ML_DERP_REGION (menuconfig) to the region nearest
+# you; MicroLink defaults to 9 (Dallas) until it measures latency itself.
+# Small personal tailnet: fewer peers, smaller map buffers (PSRAM).
+CONFIG_ML_MAX_PEERS=8
+CONFIG_ML_NVS_MAX_PEERS=16
+CONFIG_ML_H2_BUFFER_SIZE_KB=256
+CONFIG_ML_JSON_BUFFER_SIZE_KB=256
+# pocket-adblock has its own rollback guard and web UI.
+CONFIG_ML_OTA_ROLLBACK=n
+CONFIG_ML_ENABLE_CONFIG_HTTPD=n
+CONFIG_ML_SUBNET_ROUTER=n
+CONFIG_ML_LOG_LEVEL_INFO=y
+# Noise / control-plane crypto used by MicroLink's examples.
+CONFIG_MBEDTLS_CHACHA20_C=y
+CONFIG_MBEDTLS_POLY1305_C=y
+CONFIG_MBEDTLS_CHACHAPOLY_C=y
+CONFIG_MBEDTLS_HKDF_C=y
+# MicroLink adds ~6 sockets (control TLS, DERP TLS, STUN, WireGuard, DISCO, commands).
+CONFIG_LWIP_MAX_SOCKETS=28
+
+# ---- internal RAM ----
+# MicroLink's tasks take ~46 KB of internal RAM for their stacks. To leave room,
+# TLS buffers (all TLS users: MicroLink control/DERP, DoT, MQTT, notify,
+# updates) and Wi-Fi/lwIP buffers go to the 8 MB PSRAM.
+CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
+CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y

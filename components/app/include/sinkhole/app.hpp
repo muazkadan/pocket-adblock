@@ -13,6 +13,7 @@
 #include "sinkhole/lan_dhcp.hpp"
 #include "sinkhole/notifier.hpp"
 #include "sinkhole/stats.hpp"
+#include "sinkhole/tailnet.hpp"
 #include "sinkhole/status_led.hpp"
 #include "sinkhole/updaters.hpp"
 #include "sinkhole/web_server.hpp"
@@ -62,6 +63,7 @@ private:
     FirmwareUpdater firmware_;
     Updater updater_{config_, store_, wifi_, firmware_};
     WolService wol_{wifi_};
+    Tailnet tailnet_{wol_};
     MqttBridge mqtt_{config_, wol_, mqttHooks()};
 #if CONFIG_SINKHOLE_NOTIFY
     Notifier notifier_{config_, wifi_};

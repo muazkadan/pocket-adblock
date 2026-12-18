@@ -81,6 +81,8 @@ void App::start()
     ESP_ERROR_CHECK(web_.start());
     updater_.start();
     wol_.begin();
+    tailnet_.begin();
+    if (wifi_.connected()) tailnet_.uplink(true);  // else onUplinkChange does it
     mqtt_.start();
     if (wifi_.connected()) mqtt_.uplinkUp();  // else onUplinkChange does it
     wol_.setListener(&App::onHostState, this);
@@ -284,6 +286,7 @@ void App::onUplinkChange(void* ctx, bool connected)
         BootLog::startTimeSync();
         self->mqtt_.uplinkUp();
     }
+    self->tailnet_.uplink(connected);
     self->updateCaptive();
 }
 
