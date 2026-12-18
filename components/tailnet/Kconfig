@@ -1,0 +1,34 @@
+menu "Tailnet (MicroLink)"
+
+    config TAILNET_ENABLE
+        bool "Join the tailnet with MicroLink"
+        default y
+        help
+            Puts the device on your Tailscale tailnet (unofficial MicroLink
+            client) so Wake-on-LAN hosts can be woken over the tailnet.
+
+    config TAILNET_HOSTNAME
+        string "Device name on the tailnet"
+        default "pocket-adblock"
+        depends on TAILNET_ENABLE
+
+    config TAILNET_AUTH_KEY
+        string "Tailscale auth key (empty = interactive login)"
+        default ""
+        depends on TAILNET_ENABLE
+        help
+            Leave empty: the device logs a login URL (serial console and the
+            web UI's log) that you open once to add it to your tailnet.
+            An auth key here is compiled into the firmware image.
+
+    config TAILNET_CMD_PORT
+        int "UDP command port on the tailnet address"
+        default 9
+        range 1 65535
+        depends on TAILNET_ENABLE
+        help
+            Send "wake", "wake NAME", "status" or "help" as a UDP datagram to
+            the device's tailnet address on this port; it answers to the
+            sender's port.
+
+endmenu
