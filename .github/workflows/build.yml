@@ -5,6 +5,7 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
+  workflow_dispatch:  # "Run workflow" button in the Actions tab
 
 # Read-only by default; only the release job may write (creates the release).
 permissions:
@@ -52,6 +53,7 @@ jobs:
           - { name: esp32s3-16mb,             target: esp32s3, flavour: lite, defaults: "sdkconfig.defaults;boards/esp32s3-16mb.defaults" }
           - { name: esp32s3-pro,             target: esp32s3, flavour: pro, defaults: "sdkconfig.defaults" }
           - { name: esp32s3-16mb-pro,         target: esp32s3, flavour: pro, defaults: "sdkconfig.defaults;boards/esp32s3-16mb.defaults" }
+          - { name: esp32s3-16mb-tailnet,     target: esp32s3, flavour: pro, defaults: "sdkconfig.defaults;boards/esp32s3-16mb-tailnet.defaults" }
           - { name: esp32s3-octal-flash-pro, target: esp32s3, flavour: pro, defaults: "sdkconfig.defaults;boards/esp32s3-octal-flash.defaults" }
           - { name: esp32-pro,               target: esp32,   flavour: pro, defaults: "sdkconfig.defaults" }
     steps:
