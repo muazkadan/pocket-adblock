@@ -312,7 +312,13 @@ void Sensing::onCsi(const void* p)
         return;
     }
     const int64_t now = esp_timer_get_time();
-    const int64_t minGap = 1000000 / (cfg_.hz ? cfg_.hz : 20);
+    // The ping sets the rate; this gate only stops bursts. Echo replies jitter
+    // around the ping interval, so a gate equal to it dropped every early reply
+    // and the next frame waited a whole interval (measured: 13.4 Hz at 20 Hz).
+    // Allow 1.5x the configured rate, never more than 50 Hz.
+    const int64_t hz = cfg_.hz ? cfg_.hz : 20;
+    int64_t minGap = 1000000 * 2 / (hz * 3);
+    if (minGap < 20000) minGap = 20000;
     if (now - lastUs_.load() < minGap) return;
     lastUs_ = now;
     cbFrames_++;
