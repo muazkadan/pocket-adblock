@@ -80,7 +80,9 @@ void Sensing::uplink(bool connected)
 {
     up_ = connected;
     dirty_ = true;
+#if CONFIG_SENSING_ENABLE
     task_.notify();
+#endif
 }
 
 esp_err_t Sensing::turnOn(uint32_t ip, uint16_t port, uint8_t hz)
@@ -123,7 +125,9 @@ void Sensing::turnOff()
     want_ = false;
     dirty_ = true;
     save();
+#if CONFIG_SENSING_ENABLE
     task_.notify();
+#endif
 }
 
 void Sensing::save()

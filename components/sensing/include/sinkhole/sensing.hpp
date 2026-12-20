@@ -74,9 +74,11 @@ private:
     void save();
 
     WifiManager& wifi_;
+#if CONFIG_SENSING_ENABLE  // ~6 KB of internal RAM, only when built in
     StaticTask<3584> task_;
     StaticQueue_t qBuf_{};
     uint8_t qStorage_[3 * sizeof(Frame)]{};
+#endif
     QueueHandle_t q_ = nullptr;
 
     Stored cfg_{1, 0, SENSING_DEFAULT_HZ, 1, 0, 5005, 0};
