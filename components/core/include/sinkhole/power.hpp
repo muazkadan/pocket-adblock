@@ -38,6 +38,10 @@ void busy();
 void tick();
 bool radioNapping();  // modem sleep is on right now
 
+// Any task: keep the radio awake whatever the mode (Wi-Fi sensing needs it:
+// modem sleep starves CSI). Applied at the DNS task's next tick.
+void holdRadio(bool on);
+
 // Long jobs (TLS handshakes, flash writes) run at full speed meanwhile.
 // Nesting from several tasks is fine.
 void beginWork();

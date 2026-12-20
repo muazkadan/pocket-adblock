@@ -33,6 +33,11 @@ CONFIG_MBEDTLS_HKDF_C=y
 # MicroLink adds ~6 sockets (control TLS, DERP TLS, STUN, WireGuard, DISCO, commands).
 CONFIG_LWIP_MAX_SOCKETS=28
 
+# ---- Wi-Fi sensing (RuView CSI) ----
+# Built in but off until "sense on IP" over the tailnet. Safe mode only.
+CONFIG_SENSING_ENABLE=y
+CONFIG_ESP_WIFI_CSI_ENABLED=y
+
 # ---- internal RAM ----
 # MicroLink's tasks take ~46 KB of internal RAM for their stacks. To leave room,
 # TLS buffers (all TLS users: MicroLink control/DERP, DoT, MQTT, notify,

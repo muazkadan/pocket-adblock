@@ -24,6 +24,7 @@ constexpr int64_t kRadioHoldUs = 10 * 1000000;  // radio awake this long after t
 std::atomic<uint8_t> sMode{Balanced};   // NOSONAR set from the web task, read by the DNS task
 std::atomic<bool> sRadioRecheck{true};  // NOSONAR the mode changed: set the radio again
 std::atomic<bool> sNapping{false};      // NOSONAR the radio's state, for the status page
+std::atomic<bool> sHold{false};         // NOSONAR holdRadio(): never nap
 int64_t sLastQuery = 0;  // NOSONAR DNS task only
 int8_t sRadio = -1;      // NOSONAR DNS task only: 1 napping, 0 awake, -1 not set (Wi-Fi not started yet)
 
@@ -93,7 +94,7 @@ void tick()
     if (sBoosted && quietFor >= kQuietUs && esp_pm_lock_release(sDnsLock) == ESP_OK) sBoosted = false;
 #endif
     const uint8_t mode = sMode;
-    const bool nap = mode == Saver || (mode == Balanced && quietFor >= kRadioHoldUs);
+    const bool nap = !sHold && (mode == Saver || (mode == Balanced && quietFor >= kRadioHoldUs));
     if (sRadioRecheck.exchange(false)) sRadio = -1;
     if (sRadio == (nap ? 1 : 0)) return;
     // Fails until Wi-Fi has started: tried again on the next tick.
@@ -101,6 +102,12 @@ void tick()
         sRadio = nap ? 1 : 0;
         sNapping = nap;
     }
+}
+
+void holdRadio(bool on)
+{
+    sHold = on;
+    sRadioRecheck = true;
 }
 
 bool radioNapping()

@@ -1,0 +1,30 @@
+menu "Wi-Fi sensing (RuView CSI)"
+
+    config SENSING_ENABLE
+        bool "Build in RuView Wi-Fi sensing (off until turned on)"
+        default n
+        select ESP_WIFI_CSI_ENABLED
+        help
+            Streams Wi-Fi channel state information (CSI) to a RuView
+            sensing server on the LAN, in RuView's ADR-018 frame format.
+            Stays off until turned on with the tailnet command
+            "sense on IP"; the choice is kept across restarts.
+
+            Safe mode only: no promiscuous capture and no channel hopping.
+            CSI comes from the router's replies to a steady ping, so the
+            board stays on its network and keeps serving DNS. Turns itself
+            off if internal RAM runs low.
+
+    config SENSING_DEFAULT_HZ
+        int "Default frame rate (Hz)"
+        default 20
+        range 10 50
+        depends on SENSING_ENABLE
+
+    config SENSING_MIN_FREE_INTERNAL_KB
+        int "Turn off below this much free internal RAM (KB)"
+        default 24
+        range 8 128
+        depends on SENSING_ENABLE
+
+endmenu

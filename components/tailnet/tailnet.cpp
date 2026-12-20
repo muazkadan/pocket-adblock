@@ -6,6 +6,7 @@
 #include <cstring>
 
 #include "esp_log.h"
+#include "lwip/inet.h"
 #include "microlink.h"
 
 namespace sinkhole {
@@ -180,6 +181,36 @@ size_t Tailnet::status(char* out, size_t cap)
     return used < cap ? used : cap - 1;
 }
 
+// "sense", "sense off", "sense on 192.168.1.120 [20 [5005]]"
+size_t Tailnet::sense(char* arg, char* out, size_t cap)
+{
+    char* sub;
+    char* rest;
+    split(arg, sub, rest);
+    if (!*sub) return sensing_.status(out, cap);
+    if (strcmp(sub, "off") == 0) {
+        sensing_.turnOff();
+        ESP_LOGI(TAG, "sensing off (tailnet command)");
+        return snprintf(out, cap, "sensing: off\n");
+    }
+    if (strcmp(sub, "on") != 0) return snprintf(out, cap, "usage: sense | sense on IP [HZ [PORT]] | sense off\n");
+    char ipText[16] = "";
+    unsigned hz = SENSING_DEFAULT_HZ;
+    unsigned port = 5005;
+    if (sscanf(rest, "%15s %u %u", ipText, &hz, &port) < 1)
+        return snprintf(out, cap, "usage: sense on IP [HZ [PORT]], e.g. sense on 192.168.1.120 20\n");
+    in_addr a{};
+    if (!inet_aton(ipText, &a)) return snprintf(out, cap, "not an IPv4 address: %s\n", ipText);
+    if (port == 0 || port > 65535) return snprintf(out, cap, "port must be 1-65535\n");
+    const esp_err_t err = sensing_.turnOn(a.s_addr, static_cast<uint16_t>(port), static_cast<uint8_t>(hz > 255 ? 0 : hz));
+    if (err == ESP_ERR_NOT_SUPPORTED) return snprintf(out, cap, "sensing: not built into this firmware\n");
+    if (err == ESP_ERR_INVALID_STATE) return snprintf(out, cap, "sensing: no Wi-Fi address yet, try again\n");
+    if (err == ESP_ERR_INVALID_ARG) return snprintf(out, cap, "sensing: %s is not another device on the home network\n", ipText);
+    if (err == ESP_ERR_INVALID_SIZE) return snprintf(out, cap, "sensing: rate must be 10-50 Hz\n");
+    ESP_LOGI(TAG, "sensing on to %s:%u at %u Hz (tailnet command)", ipText, port, hz);
+    return snprintf(out, cap, "sensing: on, to %s:%u at %u Hz\n", ipText, port, hz);
+}
+
 void Tailnet::handle(const Cmd& in)
 {
     Cmd c = in;
@@ -219,8 +250,11 @@ void Tailnet::handle(const Cmd& in)
         ESP_LOGI(TAG, "wake %s from %s: %s", name[0] ? name.data() : "-", ip, reply.data());
     } else if (strcmp(verb, "status") == 0) {
         len = status(reply.data(), reply.size());
+    } else if (strcmp(verb, "sense") == 0) {
+        len = sense(arg, reply.data(), reply.size());
     } else {
-        len = snprintf(reply.data(), reply.size(), "commands: wake | wake NAME | status | help\n");
+        len = snprintf(reply.data(), reply.size(),
+                       "commands: wake | wake NAME | status | sense | sense on IP [HZ [PORT]] | sense off | help\n");
     }
     if (len >= reply.size()) len = reply.size() - 1;
     if (sock_) microlink_udp_send(static_cast<microlink_udp_socket_t*>(sock_), in.ip, in.port, reply.data(), len);

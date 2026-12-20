@@ -4,6 +4,9 @@
 //   "wake"         wake the first wakeable host
 //   "wake NAME"    wake that host
 //   "status"       one line per host: name, online/offline, last result
+//   "sense"                  Wi-Fi sensing status
+//   "sense on IP [HZ [PORT]]" stream CSI to a RuView server on the LAN
+//   "sense off"
 //   "help"
 // Who may send commands is decided by your tailnet's ACLs.
 
@@ -14,13 +17,14 @@
 #include "freertos/queue.h"
 #include "sdkconfig.h"
 #include "sinkhole/rtos.hpp"
+#include "sinkhole/sensing.hpp"
 #include "sinkhole/wol.hpp"
 
 namespace sinkhole {
 
 class Tailnet {
 public:
-    explicit Tailnet(WolService& wol) : wol_(wol) {}
+    Tailnet(WolService& wol, Sensing& sensing) : wol_(wol), sensing_(sensing) {}
 
     void begin();                  // starts the worker task (MicroLink waits for the uplink)
     void uplink(bool connected);   // from the Wi-Fi listener: non-blocking
@@ -38,8 +42,10 @@ private:
     void startMicrolink();
     void handle(const Cmd& c);
     size_t status(char* out, size_t cap);
+    size_t sense(char* arg, char* out, size_t cap);
 
     WolService& wol_;
+    Sensing& sensing_;
 #if CONFIG_TAILNET_ENABLE
     StaticTask<6144> task_;  // only when built in: 6 KB of internal RAM
 #endif
