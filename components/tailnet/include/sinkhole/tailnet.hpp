@@ -40,7 +40,9 @@ private:
     size_t status(char* out, size_t cap);
 
     WolService& wol_;
-    StaticTask<6144> task_;
+#if CONFIG_TAILNET_ENABLE
+    StaticTask<6144> task_;  // only when built in: 6 KB of internal RAM
+#endif
     QueueHandle_t q_ = nullptr;
     volatile bool up_ = false;
     volatile bool rebind_ = false;

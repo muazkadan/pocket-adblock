@@ -10,6 +10,8 @@
 
 namespace sinkhole {
 
+#if CONFIG_TAILNET_ENABLE
+
 namespace {
 constexpr const char* TAG = "tailnet";
 constexpr uint32_t kLoginLogEveryS = 60;
@@ -223,5 +225,12 @@ void Tailnet::handle(const Cmd& in)
     if (len >= reply.size()) len = reply.size() - 1;
     if (sock_) microlink_udp_send(static_cast<microlink_udp_socket_t*>(sock_), in.ip, in.port, reply.data(), len);
 }
+
+#else  // !CONFIG_TAILNET_ENABLE: no MicroLink, no task, nothing to do
+
+void Tailnet::begin() {}
+void Tailnet::uplink(bool) {}
+
+#endif  // CONFIG_TAILNET_ENABLE
 
 }  // namespace sinkhole

@@ -2,10 +2,11 @@ menu "Tailnet (MicroLink)"
 
     config TAILNET_ENABLE
         bool "Join the tailnet with MicroLink"
-        default y
+        default n
         help
             Puts the device on your Tailscale tailnet (unofficial MicroLink
             client) so Wake-on-LAN hosts can be woken over the tailnet.
+            Off by default; boards/esp32s3-16mb-tailnet.defaults turns it on.
 
     config TAILNET_HOSTNAME
         string "Device name on the tailnet"
